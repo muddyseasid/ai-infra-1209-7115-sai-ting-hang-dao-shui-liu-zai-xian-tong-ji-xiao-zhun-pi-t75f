@@ -1,0 +1,120 @@
+{
+  "base_name": "Binjiang Urban Regatta & Sculling Center",
+  "timezone": "UTC",
+  "lane_slots": [
+    {
+      "slot_id": "L1-0600",
+      "lane_code": "LANE-01",
+      "zone": "North-Sheltered",
+      "start_time": "2026-12-06T06:00:00Z",
+      "end_time": "2026-12-06T07:30:00Z",
+      "water_depth_m": 2.8,
+      "lane_width_m": 6.2,
+      "flow_velocity_mps": 0.42,
+      "crosswind_mps": 2.1,
+      "wave_height_m": 0.12,
+      "dock_distance_m": 120.0,
+      "smoothness_prior": 0.92,
+      "supported_shells": ["1x", "2x", "4x", "4-", "8+"],
+      "assigned_shell_hint": "1x"
+    },
+    {
+      "slot_id": "L2-0600",
+      "lane_code": "LANE-02",
+      "zone": "North-Sheltered",
+      "start_time": "2026-12-06T06:00:00Z",
+      "end_time": "2026-12-06T07:30:00Z",
+      "water_depth_m": 2.6,
+      "lane_width_m": 5.8,
+      "flow_velocity_mps": 0.48,
+      "crosswind_mps": 2.6,
+      "wave_height_m": 0.15,
+      "dock_distance_m": 180.0,
+      "smoothness_prior": 0.88,
+      "supported_shells": ["1x", "2x", "4x", "4-", "8+"],
+      "assigned_shell_hint": "8+"
+    },
+    {
+      "slot_id": "L3-0730",
+      "lane_code": "LANE-03",
+      "zone": "Central-Regatta",
+      "start_time": "2026-12-06T07:30:00Z",
+      "end_time": "2026-12-06T09:00:00Z",
+      "water_depth_m": 3.1,
+      "lane_width_m": 6.5,
+      "flow_velocity_mps": 0.61,
+      "crosswind_mps": 3.4,
+      "wave_height_m": 0.19,
+      "dock_distance_m": 240.0,
+      "smoothness_prior": 0.85,
+      "supported_shells": ["1x", "2x", "4x", "4-", "8+"],
+      "assigned_shell_hint": "2x"
+    },
+    {
+      "slot_id": "L4-0900",
+      "lane_code": "LANE-04",
+      "zone": "Spillway-Channel",
+      "start_time": "2026-12-06T09:00:00Z",
+      "end_time": "2026-12-06T10:30:00Z",
+      "water_depth_m": 3.0,
+      "lane_width_m": 6.0,
+      "flow_velocity_mps": 1.15,
+      "crosswind_mps": 4.8,
+      "wave_height_m": 0.28,
+      "dock_distance_m": 310.0,
+      "smoothness_prior": 0.74,
+      "supported_shells": ["2x", "4x", "4-", "8+"],
+      "assigned_shell_hint": "8+"
+    },
+    {
+      "slot_id": "L5-1030",
+      "lane_code": "LANE-05",
+      "zone": "Central-Regatta",
+      "start_time": "2026-12-06T10:30:00Z",
+      "end_time": "2026-12-06T12:00:00Z",
+      "water_depth_m": 2.9,
+      "lane_width_m": 5.6,
+      "flow_velocity_mps": 0.72,
+      "crosswind_mps": 3.8,
+      "wave_height_m": 0.21,
+      "dock_distance_m": 150.0,
+      "smoothness_prior": 0.84,
+      "supported_shells": ["1x", "2x", "4x", "4-", "8+"],
+      "assigned_shell_hint": "4x"
+    },
+    {
+      "slot_id": "L6-1300",
+      "lane_code": "LANE-06",
+      "zone": "South-Training",
+      "start_time": "2026-12-06T13:00:00Z",
+      "end_time": "2026-12-06T14:30:00Z",
+      "water_depth_m": 2.1,
+      "lane_width_m": 4.0,
+      "flow_velocity_mps": 0.39,
+      "crosswind_mps": 2.0,
+      "wave_height_m": 0.11,
+      "dock_distance_m": 95.0,
+      "smoothness_prior": 0.90,
+      "supported_shells": ["1x", "2x"],
+      "assigned_shell_hint": "1x"
+    }
+  ],
+  "floodgate_windows": [
+    {
+      "window_id": "FG-MORNING-FLUSH",
+      "gate_name": "East Sluice Gate #2",
+      "start_time": "2026-12-06T09:00:00Z",
+      "end_time": "2026-12-06T10:00:00Z",
+      "discharge_cms": 185.0,
+      "severity": "HIGH"
+    },
+    {
+      "window_id": "FG-NOON-ADJUST",
+      "gate_name": "West Weir Gate #1",
+      "start_time": "2026-12-06T12:00:00Z",
+      "end_time": "2026-12-06T12:45:00Z",
+      "discharge_cms": 95.0,
+      "severity": "MODERATE"
+    }
+  ]
+}

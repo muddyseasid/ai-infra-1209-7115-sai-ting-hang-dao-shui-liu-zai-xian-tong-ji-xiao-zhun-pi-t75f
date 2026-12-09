@@ -1,0 +1,127 @@
+{
+  "applications": [
+    {
+      "request_id": "COX-APP-001",
+      "cox_name": "Lin Wei",
+      "shell_type": "单人双桨 1x",
+      "tolerance_tier": "calm_only",
+      "min_depth_m": 1.4,
+      "min_width_m": 2.8,
+      "start_time": "2026-12-06T06:00:00+00:00",
+      "end_time": "2026-12-06T09:00:00Z",
+      "max_crosswind_mps": 4.5,
+      "max_wave_height_m": 0.25
+    },
+    {
+      "request_id": "COX-APP-002",
+      "cox_name": "Chen Hao",
+      "shell_type": "Eight 8+",
+      "tolerance_tier": "regatta_pro",
+      "min_depth_m": 2.2,
+      "min_width_m": 5.5,
+      "start_time": "2026-12-06T14:00:00+08:00",
+      "end_time": "2026-12-06T18:30:00+08:00",
+      "max_crosswind_mps": 8.0,
+      "max_wave_height_m": 0.45
+    },
+    {
+      "request_id": "COX-APP-OOD-003",
+      "cox_name": "Storm Test Crew",
+      "shell_type": "2x",
+      "tolerance_tier": "standard",
+      "min_depth_m": 1.6,
+      "min_width_m": 3.4,
+      "start_time": "2026-12-06T06:00:00Z",
+      "end_time": "2026-12-06T14:00:00Z",
+      "max_crosswind_mps": 18.5,
+      "max_wave_height_m": 1.60
+    },
+    {
+      "request_id": "COX-APP-BAD-004",
+      "cox_name": "Invalid Window",
+      "shell_type": "unknown_canoe",
+      "tolerance_tier": "standard",
+      "min_depth_m": -1.0,
+      "min_width_m": 3.0,
+      "start_time": "2026-12-06T10:00:00Z",
+      "end_time": "2026-12-06T09:00:00Z"
+    }
+  ],
+  "dirty_candidates": [
+    {
+      "slot_id": "C-CONST-01",
+      "lane_code": "LANE-11",
+      "zone": "Flat-Basin",
+      "start_time": "2026-12-06T06:00:00Z",
+      "end_time": "2026-12-06T07:30:00Z",
+      "water_depth_m": 2.4,
+      "lane_width_m": 5.8,
+      "flow_velocity_mps": 100000.0,
+      "crosswind_mps": 100000.0,
+      "wave_height_m": 0.15,
+      "dock_distance_m": 140.0,
+      "smoothness_prior": 0.89,
+      "assigned_shell_hint": "8+"
+    },
+    {
+      "slot_id": "C-CONST-02",
+      "lane_code": "LANE-12",
+      "zone": "Flat-Basin",
+      "start_time": "2026-12-06T06:00:00Z",
+      "end_time": "2026-12-06T07:30:00Z",
+      "water_depth_m": 2.5,
+      "lane_width_m": 6.0,
+      "flow_velocity_mps": 100000.002,
+      "crosswind_mps": 100000.0,
+      "wave_height_m": 0.15,
+      "dock_distance_m": 110.0,
+      "smoothness_prior": 0.91,
+      "assigned_shell_hint": "8+"
+    },
+    {
+      "slot_id": "C-BOUNDARY-03",
+      "lane_code": "LANE-02",
+      "zone": "North-Sheltered",
+      "start_time": "2026-12-06T08:00:00Z",
+      "end_time": "2026-12-06T09:00:00Z",
+      "water_depth_m": 2.7,
+      "lane_width_m": 5.9,
+      "flow_velocity_mps": 100000.001,
+      "crosswind_mps": 100000.0,
+      "wave_height_m": 0.15,
+      "dock_distance_m": 160.0,
+      "smoothness_prior": 0.87,
+      "assigned_shell_hint": "2x"
+    },
+    {
+      "slot_id": "C-FLOOD-HIT-04",
+      "lane_code": "LANE-04",
+      "zone": "Spillway-Channel",
+      "start_time": "2026-12-06T09:15:00Z",
+      "end_time": "2026-12-06T10:15:00Z",
+      "water_depth_m": 3.0,
+      "lane_width_m": 6.1,
+      "flow_velocity_mps": 100000.005,
+      "crosswind_mps": 100000.0,
+      "wave_height_m": 0.15,
+      "dock_distance_m": 250.0,
+      "smoothness_prior": 0.78,
+      "assigned_shell_hint": "4x"
+    },
+    {
+      "slot_id": "C-SAFE-AFTER-05",
+      "lane_code": "LANE-03",
+      "zone": "Central-Regatta",
+      "start_time": "2026-12-06T10:00:00Z",
+      "end_time": "2026-12-06T11:30:00Z",
+      "water_depth_m": 2.9,
+      "lane_width_m": 5.7,
+      "flow_velocity_mps": 100000.003,
+      "crosswind_mps": 100000.0,
+      "wave_height_m": 0.15,
+      "dock_distance_m": 130.0,
+      "smoothness_prior": 0.86,
+      "assigned_shell_hint": "1x"
+    }
+  ]
+}

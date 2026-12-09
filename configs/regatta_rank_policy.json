@@ -1,0 +1,35 @@
+{
+  "policy_key": "regatta_lane_rank_default",
+  "version": 1,
+  "temperature": 1.25,
+  "free_energy_threshold": 6.5,
+  "max_crosswind_limit_mps": 13.5,
+  "max_wave_limit_m": 0.95,
+  "welford_eps": 1e-8,
+  "calm_decay_tau_minutes": 45.0,
+  "calm_buffer_minutes": 30,
+  "calm_penalty_amplitude": 0.35,
+  "diversity_window_size": 3,
+  "shell_window_caps": {
+    "8+": 1,
+    "4x": 2,
+    "4-": 2,
+    "2x": 2,
+    "1x": 2
+  },
+  "shell_quota_weights": {
+    "1x": 0.35,
+    "2x": 0.25,
+    "4x": 0.15,
+    "4-": 0.10,
+    "8+": 0.15
+  },
+  "total_available_lanes": 10,
+  "scoring_weights": {
+    "depth_margin": 1.15,
+    "width_margin": 0.85,
+    "hydro_suitability": 1.65,
+    "dock_proximity": 0.60,
+    "lane_smoothness": 0.90
+  }
+}

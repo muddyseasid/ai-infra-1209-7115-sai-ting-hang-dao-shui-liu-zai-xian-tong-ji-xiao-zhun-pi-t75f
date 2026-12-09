@@ -1,0 +1,43 @@
+{
+  "k": 3,
+  "cases": [
+    {
+      "query_id": "Q-REGATTA-01",
+      "ranked_slot_ids": ["L1-0600", "L2-0600", "L5-1030", "L3-0730"],
+      "ranked_shell_types": ["1x", "8+", "4x", "2x"],
+      "relevance_labels": {
+        "L1-0600": 3.0,
+        "L5-1030": 2.0,
+        "L3-0730": 1.0,
+        "L2-0600": 0.0
+      }
+    },
+    {
+      "query_id": "Q-EMPTY-POS-02",
+      "ranked_slot_ids": ["L1-0600", "L2-0600"],
+      "ranked_shell_types": ["1x", "2x"],
+      "relevance_labels": {
+        "L1-0600": 0.0,
+        "L2-0600": 0.0
+      }
+    },
+    {
+      "query_id": "Q-NO-PREDS-03",
+      "ranked_slot_ids": [],
+      "ranked_shell_types": [],
+      "relevance_labels": {
+        "L1-0600": 2.0
+      }
+    },
+    {
+      "query_id": "Q-ALL-NEG-04",
+      "ranked_slot_ids": ["L4-0900", "L6-1300"],
+      "ranked_shell_types": ["8+", "8+"],
+      "relevance_labels": {
+        "L1-0600": 2.0,
+        "L4-0900": 0.0,
+        "L6-1300": 0.0
+      }
+    }
+  ]
+}

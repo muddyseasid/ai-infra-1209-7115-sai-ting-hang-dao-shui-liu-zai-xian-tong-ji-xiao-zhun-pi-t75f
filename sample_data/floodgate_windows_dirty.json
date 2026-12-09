@@ -1,0 +1,36 @@
+{
+  "floodgate_windows": [
+    {
+      "window_id": "FG-01",
+      "gate_name": "East Sluice Gate #2",
+      "start_time": "2026-12-06T09:00:00Z",
+      "end_time": "2026-12-06T10:00:00Z",
+      "discharge_cms": 190.0,
+      "severity": "HIGH"
+    },
+    {
+      "window_id": "FG-02-ADJACENT",
+      "gate_name": "East Sluice Gate #2",
+      "start_time": "2026-12-06T10:00:00Z",
+      "end_time": "2026-12-06T11:00:00Z",
+      "discharge_cms": 140.0,
+      "severity": "MODERATE"
+    },
+    {
+      "window_id": "FG-03-TZ",
+      "gate_name": "North Spillway",
+      "start_time": "2026-12-06T20:30:00+08:00",
+      "end_time": "2026-12-06T21:15:00+08:00",
+      "discharge_cms": 120.0,
+      "severity": "MODERATE"
+    },
+    {
+      "window_id": "FG-BAD-INVERTED",
+      "gate_name": "Broken Sensor Gate",
+      "start_time": "2026-12-06T15:00:00Z",
+      "end_time": "2026-12-06T14:30:00Z",
+      "discharge_cms": 80.0,
+      "severity": "LOW"
+    }
+  ]
+}
