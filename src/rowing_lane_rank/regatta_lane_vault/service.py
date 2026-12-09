@@ -86,6 +86,33 @@ class RegattaLaneVaultService:
         if isinstance(total_lanes, bool) or not isinstance(total_lanes, int) or total_lanes < 0:
             raise PolicyValidationError(f"total_available_lanes must be >= 0, got {total_lanes!r}")
 
+        batch_max_size = cleaned.get("batch_max_size", 8)
+        if isinstance(batch_max_size, bool) or not isinstance(batch_max_size, int) or batch_max_size < 1:
+            raise PolicyValidationError(f"batch_max_size must be a positive integer, got {batch_max_size!r}")
+
+        batch_max_cost = cleaned.get("batch_max_total_cost", 64)
+        if isinstance(batch_max_cost, bool) or not isinstance(batch_max_cost, int) or batch_max_cost < 1:
+            raise PolicyValidationError(f"batch_max_total_cost must be a positive integer, got {batch_max_cost!r}")
+
+        batch_max_wait = float(cleaned.get("batch_max_wait_ms", 250.0))
+        if not math.isfinite(batch_max_wait) or batch_max_wait < 0.0:
+            raise PolicyValidationError(f"batch_max_wait_ms must be non-negative, got {batch_max_wait!r}")
+        cleaned["batch_max_wait_ms"] = batch_max_wait
+
+        short_wait = float(cleaned.get("short_booking_max_wait_ms", 60.0))
+        if not math.isfinite(short_wait) or short_wait < 0.0:
+            raise PolicyValidationError(f"short_booking_max_wait_ms must be non-negative, got {short_wait!r}")
+        cleaned["short_booking_max_wait_ms"] = short_wait
+
+        short_dur = cleaned.get("short_booking_duration_minutes", 60)
+        if isinstance(short_dur, bool) or not isinstance(short_dur, int) or short_dur < 1:
+            raise PolicyValidationError(f"short_booking_duration_minutes must be a positive integer, got {short_dur!r}")
+
+        guard_ratio = float(cleaned.get("batch_memory_guard_ratio", 2.0))
+        if not math.isfinite(guard_ratio) or guard_ratio < 1.0:
+            raise PolicyValidationError(f"batch_memory_guard_ratio must be >= 1.0, got {guard_ratio!r}")
+        cleaned["batch_memory_guard_ratio"] = guard_ratio
+
         weights = cleaned.get("shell_quota_weights") or {}
         if not isinstance(weights, dict) or not weights:
             raise PolicyValidationError("shell_quota_weights must be a non-empty mapping")

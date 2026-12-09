@@ -42,6 +42,8 @@ class TestEndToEndRowingLaneRank(unittest.TestCase):
         self.assertEqual(cli_main(["--db", str(self.db_path), "degraded"]), 0)
         self.assertEqual(cli_main(["--db", str(self.db_path), "eval"]), 0)
         self.assertEqual(cli_main(["--db", str(self.db_path), "policy", "state"]), 0)
+        self.assertEqual(cli_main(["--db", str(self.db_path), "morning-batch"]), 0)
+        self.assertEqual(cli_main(["--db", str(self.db_path), "bench", "--tickets", "6"]), 0)
 
         new_policy_file = Path(self._tmp.name) / "next_policy.json"
         policy_data = json.loads((project_root() / "configs" / "regatta_rank_policy.json").read_text("utf-8"))
@@ -268,6 +270,103 @@ class TestEndToEndRowingLaneRank(unittest.TestCase):
         receipt = self.coordinator.journal_service.export_chain_atomic(out_file)
         self.assertTrue(receipt.chain_valid)
         self.assertTrue(out_file.is_file())
+
+    def test_http_morning_batch_routes_and_rotation_rerank(self) -> None:
+        server = build_server(host="127.0.0.1", port=0, coordinator=self.coordinator)
+        port = server.server_address[1]
+        base_url = f"http://127.0.0.1:{port}"
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            status, mb_res = self._http_call(
+                base_url,
+                "POST",
+                "/api/lane/morning-batch",
+                {
+                    "requests": [
+                        {
+                            "application": {
+                                "request_id": "HTTP-MB-1X",
+                                "shell_type": "1x",
+                                "start_time": "2026-12-06T06:00:00Z",
+                                "end_time": "2026-12-06T07:00:00Z",
+                            }
+                        },
+                        {
+                            "application": {
+                                "request_id": "HTTP-MB-8P",
+                                "shell_type": "8+",
+                                "start_time": "2026-12-06T06:00:00Z",
+                                "end_time": "2026-12-06T14:00:00Z",
+                            }
+                        },
+                    ],
+                    "flush": True,
+                    "measure_memory": True,
+                },
+            )
+            self.assertEqual(status, 200)
+            self.assertEqual(len(mb_res["outcomes"]), 2)
+            self.assertGreater(mb_res["memory"]["batch_peak_bytes"], 0)
+            self.assertEqual(mb_res["decisions"][0]["action"], "BATCH_DISPATCHED")
+            ticket_id = mb_res["outcomes"][0]["ticket_id"]
+
+            # Batch invariance over HTTP: the 1x outcome matches a solo /api/lane/rank call.
+            status, solo_res = self._http_call(
+                base_url,
+                "POST",
+                "/api/lane/rank",
+                {
+                    "request_id": "HTTP-MB-1X",
+                    "shell_type": "1x",
+                    "start_time": "2026-12-06T06:00:00Z",
+                    "end_time": "2026-12-06T07:00:00Z",
+                },
+            )
+            self.assertEqual(status, 200)
+            solo_slots = [s["slot_id"] for s in solo_res["final_schedule"]]
+            batch_slots = [s["slot_id"] for s in mb_res["outcomes"][0]["final_schedule"]]
+            self.assertEqual(batch_slots, solo_slots)
+
+            status, decisions = self._http_call(base_url, "GET", "/api/lane/morning-batch/decisions")
+            self.assertEqual(status, 200)
+            self.assertTrue(decisions["chain_valid"])
+            self.assertGreaterEqual(len(decisions["decisions"]), 1)
+
+            # Policy rotation re-ranks the still-pending ticket under the effective policy.
+            status, p_state = self._http_call(base_url, "GET", "/api/policy/state")
+            new_payload = dict(p_state["active_payload"])
+            new_payload["calm_penalty_amplitude"] = 0.9
+            status, pub_res = self._http_call(
+                base_url,
+                "POST",
+                "/api/policy/publish",
+                {"payload": new_payload, "expected_version": p_state["active_version"]},
+            )
+            self.assertEqual(status, 200)
+            self.assertIn("morning_batch_scheduler", pub_res["invalidated_modules"])
+
+            status, ack_res = self._http_call(
+                base_url, "POST", "/api/lane/morning-batch/ack", {"ticket_id": ticket_id}
+            )
+            self.assertEqual(status, 200)
+            self.assertEqual(ack_res["acknowledged"]["rerank_count"], 1)
+            self.assertEqual(ack_res["acknowledged"]["config_hash"], pub_res["new_config_hash"])
+
+            # Double acknowledge is a structured 400.
+            status, ack_err = self._http_call(
+                base_url, "POST", "/api/lane/morning-batch/ack", {"ticket_id": ticket_id}
+            )
+            self.assertEqual(status, 400)
+            self.assertEqual(ack_err["code"], "UNKNOWN_TICKET")
+
+            # Malformed batch body -> HTTP 400 JSON
+            status, bad_batch = self._http_call(base_url, "POST", "/api/lane/morning-batch", {"requests": []})
+            self.assertEqual(status, 400)
+            self.assertEqual(bad_batch["code"], "INVALID_BATCH_REQUESTS")
+        finally:
+            server.shutdown()
+            server.server_close()
 
 
 if __name__ == "__main__":

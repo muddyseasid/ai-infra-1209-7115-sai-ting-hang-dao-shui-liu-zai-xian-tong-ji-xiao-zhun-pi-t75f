@@ -19,7 +19,9 @@ from rowing_lane_rank.lane_match_ranker import (
     temperature_scaled_softmax,
 )
 from rowing_lane_rank.lane_ranking_eval import LaneRankingEvalService
+from rowing_lane_rank.morning_batch_scheduler import MorningBatchSchedulerService
 from rowing_lane_rank.regatta_lane_vault import RegattaLaneVaultService
+from rowing_lane_rank.regatta_lane_vault.contracts import PolicyStateSnapshot
 from rowing_lane_rank.rowing_rank_journal import RowingRankJournalService
 from rowing_lane_rank.rowing_wal_db import (
     RowingWalDatabase,
@@ -60,6 +62,16 @@ class LaneCoordinator:
             journal=self.journal_service,
         )
         self.eval_service = LaneRankingEvalService()
+        self.morning_batch_service = MorningBatchSchedulerService(
+            rank_callable=self._rank_pipeline_for_batch,
+            journal_service=self.journal_service,
+            policy_state_provider=self.vault_service.get_state,
+            default_cost_provider=lambda: max(1, len(self.seed_catalog.get("lane_slots", []))),
+        )
+        self.vault_service.register_invalidation_target(
+            "morning_batch_scheduler",
+            self.morning_batch_service.invalidate_policy_cache,
+        )
 
         seed_policy = load_json_file(self.policy_path)
         self.vault_service.bootstrap_if_empty(seed_policy)
@@ -73,7 +85,41 @@ class LaneCoordinator:
         record_journal: bool = True,
     ) -> dict[str, Any]:
         """Execute end-to-end lane ranking, floodgate control, shell diversification, and journal logging."""
-        policy_state = self.vault_service.get_state()
+        return self._execute_rank_pipeline(
+            raw_request=raw_request,
+            raw_candidates=raw_candidates,
+            raw_floodgates=raw_floodgates,
+            record_journal=record_journal,
+            policy_state=None,
+        )
+
+    def _rank_pipeline_for_batch(
+        self,
+        raw_request: dict[str, Any],
+        raw_candidates: Sequence[dict[str, Any]] | None,
+        raw_floodgates: Sequence[dict[str, Any]] | None,
+        policy_state: PolicyStateSnapshot,
+    ) -> dict[str, Any]:
+        """Batch entry point sharing one policy snapshot across every crew in the batch."""
+        return self._execute_rank_pipeline(
+            raw_request=raw_request,
+            raw_candidates=raw_candidates,
+            raw_floodgates=raw_floodgates,
+            record_journal=True,
+            policy_state=policy_state,
+        )
+
+    def _execute_rank_pipeline(
+        self,
+        raw_request: dict[str, Any],
+        raw_candidates: Sequence[dict[str, Any]] | None = None,
+        raw_floodgates: Sequence[dict[str, Any]] | None = None,
+        record_journal: bool = True,
+        policy_state: PolicyStateSnapshot | None = None,
+    ) -> dict[str, Any]:
+        """Run the per-request ranking pipeline; batch callers pass a shared policy snapshot."""
+        if policy_state is None:
+            policy_state = self.vault_service.get_state()
         policy = policy_state.active_payload
         cfg_hash = policy_state.config_hash
 

@@ -34,5 +34,9 @@
 | `ZERO_VARIANCE_FEATURE` / `LARGE_OFFSET_STABILIZED` | `scull_welford_norm` | 全常数特征防除零或大偏移稳定化诊断 |
 | `FREE_ENERGY_EXCEEDED` / `ALL_LANES_WEATHER_OOD` | `lane_match_ranker` | 超自由能阈值或强风浪域外拒识 |
 | `FLOODGATE_DISCHARGE_CONFLICT` | `floodgate_rerank` | 航道时段与半开泄洪管控窗相交 |
+| `BATCH_FULL` / `COST_CAP_REACHED` / `MAX_WAIT_REACHED` | `morning_batch_scheduler` | 批大小/批总成本/最大等待上限触发的切批原因码 |
+| `SHORT_BOOKING_PROTECTED` / `WAITING_FOR_BATCH_FILL` | `morning_batch_scheduler` | 短预约等待预算耗尽提前切批 / 暂缓发批等待凑批 |
+| `RERANKED_ON_POLICY_ROTATION` | `morning_batch_scheduler` | 换版或回滚后未发出排程已按生效策略重新排位 |
+| `UNKNOWN_TICKET` / `INVALID_BATCH_REQUEST` | `morning_batch_scheduler` | 重复或未知票据确认 / 非法混批请求体 |
 | `STALE_POLICY_VERSION` | `regatta_lane_vault` | `expected_version != active_version` 乐观锁拒绝 |
 | `EMPTY_RELEVANT_SET` / `ALL_NEGATIVE_BUCKET` | `lane_ranking_eval` | 空正例集或全负例评测保护分桶 |

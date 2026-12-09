@@ -25,6 +25,12 @@
     "8+": 0.15
   },
   "total_available_lanes": 10,
+  "batch_max_size": 8,
+  "batch_max_total_cost": 64,
+  "batch_max_wait_ms": 250.0,
+  "short_booking_max_wait_ms": 60.0,
+  "short_booking_duration_minutes": 60,
+  "batch_memory_guard_ratio": 2.0,
   "scoring_weights": {
     "depth_margin": 1.15,
     "width_margin": 0.85,

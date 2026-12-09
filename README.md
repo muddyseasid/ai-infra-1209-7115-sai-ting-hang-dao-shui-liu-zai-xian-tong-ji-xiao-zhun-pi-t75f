@@ -11,6 +11,7 @@ Urban rowing base lane slot ranking, shell-type sliding diversification, and flo
 - `lane_match_ranker`: Max-shifted LogSumExp and temperature-scaled Softmax ranking (`±500` logits), Helmholtz free-energy extreme-weather OOD rejection, and `config_hash`-bound caching.
 - `shell_type_div_mix`: Sliding-window shell-type diversification (preventing back-to-back `8+` wake and pontoon congestion) combined with Hamilton Largest Remainder quota conservation.
 - `floodgate_rerank`: Strict half-open `[start, end)` floodgate discharge window filtering, calm-water proximity decay weighting, and batch-invariant mixed-length reranking.
+- `morning_batch_scheduler`: Morning-training mixed-batch queue with system-adjudicated batching timing (size/cost caps, short-booking wait budgets), per-crew independent reductions guaranteeing batch invariance vs solo scheduling, policy-rotation reranking of undispatched schedules, and a `tracemalloc` peak-memory guard (`batch_memory_guard_ratio`, default `2.0`).
 - `regatta_lane_vault`: SQLite WAL (`BEGIN IMMEDIATE`) optimistic-locked policy publishing/rollback with automatic `config_hash` rotation and downstream cache invalidation broadcast.
 - `rowing_rank_journal`: SHA-256 hash-chained dispatch voucher ledger with integrity verification and `fsync + os.replace` atomic JSON export.
 - `lane_ranking_eval`: Offline evaluation (`NDCG@k`, `MRR`, shell Shannon diversity) with explicit empty-positive and all-negative query bucketing.
@@ -29,6 +30,8 @@ Run CLI workflows:
 PYTHONPATH=src python3 -m rowing_lane_rank.cli demo
 PYTHONPATH=src python3 -m rowing_lane_rank.cli degraded
 PYTHONPATH=src python3 -m rowing_lane_rank.cli eval
+PYTHONPATH=src python3 -m rowing_lane_rank.cli morning-batch
+PYTHONPATH=src python3 -m rowing_lane_rank.cli bench --tickets 24
 PYTHONPATH=src python3 -m rowing_lane_rank.cli policy state
 ```
 
@@ -51,6 +54,9 @@ docker compose up --build
 - `POST /api/lane/rank`
 - `POST /api/lane/diversify`
 - `POST /api/lane/flood-filter`
+- `POST /api/lane/morning-batch`
+- `GET /api/lane/morning-batch/decisions`
+- `POST /api/lane/morning-batch/ack`
 - `GET /api/policy/state`
 - `POST /api/policy/publish`
 - `POST /api/policy/rollback`

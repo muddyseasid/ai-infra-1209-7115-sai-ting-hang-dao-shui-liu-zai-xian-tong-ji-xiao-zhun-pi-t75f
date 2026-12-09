@@ -21,6 +21,7 @@ from rowing_lane_rank.floodgate_rerank import (
 from rowing_lane_rank.lane_coordinator import LaneCoordinator
 from rowing_lane_rank.lane_match_ranker import RankerInputError
 from rowing_lane_rank.lane_ranking_eval import EvalError
+from rowing_lane_rank.morning_batch_scheduler import MorningBatchError
 from rowing_lane_rank.regatta_lane_vault import PolicyValidationError, StalePolicyVersionError
 from rowing_lane_rank.rowing_rank_journal import JournalError
 from rowing_lane_rank.rowing_wal_db import StorageValidationError
@@ -33,6 +34,9 @@ ROUTE_CATALOG: list[dict[str, str]] = [
     {"method": "POST", "path": "/api/lane/rank", "description": "End-to-end lane slot ranking and scheduling"},
     {"method": "POST", "path": "/api/lane/diversify", "description": "Sliding-window shell mixing and quota conservation"},
     {"method": "POST", "path": "/api/lane/flood-filter", "description": "Half-open floodgate filtering and calm decay rerank"},
+    {"method": "POST", "path": "/api/lane/morning-batch", "description": "Morning-training mixed-batch enqueue and adjudicated dispatch"},
+    {"method": "GET", "path": "/api/lane/morning-batch/decisions", "description": "Replay journaled batching timing decisions"},
+    {"method": "POST", "path": "/api/lane/morning-batch/ack", "description": "Acknowledge dispatch of a pending scheduled ticket"},
     {"method": "GET", "path": "/api/policy/state", "description": "Active policy version, config_hash, and history"},
     {"method": "POST", "path": "/api/policy/publish", "description": "Optimistic-locked policy publish and cache broadcast"},
     {"method": "POST", "path": "/api/policy/rollback", "description": "Optimistic-locked policy rollback and cache broadcast"},
@@ -133,6 +137,18 @@ def create_handler_class(coordinator: LaneCoordinator) -> type[BaseHTTPRequestHa
                     cfg_hash = coordinator.vault_service.get_state().config_hash
                     report = coordinator.journal_service.verify_chain(config_hash=cfg_hash)
                     self._send_json(HTTPStatus.OK, report.to_dict(include_entries=True))
+                    return
+
+                if path == "/api/lane/morning-batch/decisions":
+                    chain = coordinator.journal_service.verify_chain()
+                    self._send_json(
+                        HTTPStatus.OK,
+                        {
+                            "chain_valid": chain.valid,
+                            "decisions": coordinator.morning_batch_service.replay_decisions(),
+                            "queue": coordinator.morning_batch_service.queue_snapshot(),
+                        },
+                    )
                     return
 
                 self._send_json(
@@ -258,6 +274,42 @@ def create_handler_class(coordinator: LaneCoordinator) -> type[BaseHTTPRequestHa
                     self._send_json(HTTPStatus.OK, single_res.to_dict())
                     return
 
+                if path == "/api/lane/morning-batch":
+                    raw_requests = body.get("requests")
+                    if not isinstance(raw_requests, list) or not raw_requests:
+                        raise BadRequestError("INVALID_BATCH_REQUESTS", "requests must be a non-empty JSON array")
+                    for row in raw_requests:
+                        if not isinstance(row, dict):
+                            raise BadRequestError("INVALID_BATCH_REQUESTS", "Each request entry must be an object")
+                        app = row.get("application", row)
+                        if not isinstance(app, dict):
+                            raise BadRequestError("INVALID_APPLICATION", "Each application must be a JSON object")
+                        coordinator.morning_batch_service.enqueue(
+                            raw_request=app,
+                            raw_candidates=row.get("candidates"),
+                            raw_floodgates=row.get("floodgate_windows"),
+                        )
+                    report = coordinator.morning_batch_service.dispatch_ready(
+                        flush=bool(body.get("flush", True)),
+                        measure_memory=bool(body.get("measure_memory", False)),
+                    )
+                    self._send_json(HTTPStatus.OK, report.to_dict())
+                    return
+
+                if path == "/api/lane/morning-batch/ack":
+                    ticket_id = str(body.get("ticket_id") or "").strip()
+                    if not ticket_id:
+                        raise BadRequestError("MISSING_TICKET_ID", "ticket_id is required")
+                    outcome = coordinator.morning_batch_service.acknowledge(ticket_id)
+                    self._send_json(
+                        HTTPStatus.OK,
+                        {
+                            "acknowledged": outcome.to_dict(),
+                            "queue": coordinator.morning_batch_service.queue_snapshot(),
+                        },
+                    )
+                    return
+
                 if path == "/api/policy/publish":
                     if "payload" not in body or "expected_version" not in body:
                         raise BadRequestError("MISSING_POLICY_FIELDS", "payload and expected_version are required")
@@ -320,6 +372,7 @@ def create_handler_class(coordinator: LaneCoordinator) -> type[BaseHTTPRequestHa
                     EvalError,
                     JournalError,
                     StorageValidationError,
+                    MorningBatchError,
                     KeyError,
                     TypeError,
                     ValueError,
